@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Reflex Capture</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --border2: #3a3a3a;
+    --text: #f0f0f0;
+    --text2: #999;
+    --text3: #555;
+    --teal: #1d9e75;
+    --teal-dim: #0d3d2e;
+    --teal-text: #5dcaa5;
+    --blue: #378add;
+    --blue-dim: #0c2a4a;
+    --blue-text: #85b7eb;
+    --accent: #1d9e75;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+
+  header {
+    padding: 1.25rem 1.25rem 0;
+    margin-bottom: 1.25rem;
+  }
+
+  header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 3px;
+  }
+
+  .section {
+    padding: 0 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    padding: 10px 12px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--teal);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text3);
+  }
+
+  textarea {
+    resize: none;
+    min-height: 72px;
+    line-height: 1.5;
+  }
+
+  .scope-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .scope-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .scope-btn.active-local {
+    background: var(--blue-dim);
+    border-color: var(--blue);
+    color: var(--blue-text);
+  }
+
+  .scope-btn.active-global {
+    background: var(--teal-dim);
+    border-color: var(--teal);
+    color: var(--teal-text);
+  }
+
+  .scope-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 14px;
+    min-height: 16px;
+    transition: color 0.15s;
+  }
+
+  .scope-hint.local { color: var(--blue-text); }
+  .scope-hint.global { color: var(--teal-text); }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 14px 0;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    margin-top: 4px;
+  }
+
+  .btn-primary:active { opacity: 0.8; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--text2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+  }
+
+  .btn-secondary:active { background: var(--surface2); }
+
+  .btn-export {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    color: var(--teal-text);
+    border: 0.5px solid var(--teal);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.15s;
+  }
+
+  .btn-export:active { background: var(--teal-dim); }
+
+  .entry-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    margin-bottom: 10px;
+  }
+
+  .entry-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  .badge-local {
+    background: var(--blue-dim);
+    color: var(--blue-text);
+  }
+
+  .badge-global {
+    background: var(--teal-dim);
+    color: var(--teal-text);
+  }
+
+  .entry-scene {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .entry-body {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .entry-body strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .entry-body .rule {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--teal-text);
+    padding: 6px 10px;
+    background: var(--teal-dim);
+    border-radius: 6px;
+    border-left: 2px solid var(--teal);
+  }
+
+  .count {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--teal);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 20px;
+    transition: transform 0.25s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .output-section {
+    display: none;
+    padding: 0 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .output-box {
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-size: 12px;
+    font-family: "Menlo", "Monaco", "Courier New", monospace;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 260px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text3);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Reflex Capture</h1>
+  <p>Log proximate reflexes as you watch</p>
+</header>
+
+<div class="section">
+  <div class="section-label">Session</div>
+  <div class="card">
+    <div class="row2">
+      <div class="field">
+        <label>Movie</label>
+        <input type="text" id="movie" placeholder="Ronin" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="text" id="date" placeholder="2026-06-23" autocomplete="off">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">Capture a reflex</div>
+  <div class="card">
+
+    <div class="row2">
+      <div class="field">
+        <label>Scene / timestamp</label>
+        <input type="text" id="scene" placeholder="00:14 — ambush" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Character</label>
+        <input type="text" id="character" placeholder="Sam" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Trigger — what gap appeared?</label>
+      <textarea id="trigger" placeholder="Outnumbered, exit blocked"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Proximate response — nearest fix used</label>
+      <textarea id="response" placeholder="Used the car as immediate cover, held position"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Distal escalation avoided</label>
+      <textarea id="avoided" placeholder="Did not retreat or call for backup"></textarea>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-label" style="margin-bottom:10px">Scope</div>
+    <div class="scope-row">
+      <button class="scope-btn" id="btn-local" onclick="selectScope('local')">Local</button>
+      <button class="scope-btn" id="btn-global" onclick="selectScope('global')">Global</button>
+    </div>
+    <div class="scope-hint" id="scope-hint">specific situation &nbsp;·&nbsp; class of situations</div>
+
+    <div class="field">
+      <label>Abstracted rule — the transferable reflex</label>
+      <textarea id="rule" placeholder="When movement is blocked → use structure proximately before retreating"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Continence loop</label>
+      <input type="text" id="loop" placeholder="trigger → recognize → sequence → baseline" autocomplete="off">
+    </div>
+
+    <button class="btn-primary" onclick="addEntry()">Add reflex</button>
+    <button class="btn-secondary" onclick="clearForm()">Clear form</button>
+  </div>
+</div>
+
+<div class="section" id="entries-section" style="display:none">
+  <div class="section-label">Captured reflexes</div>
+  <div class="count" id="count"></div>
+  <div id="entries"></div>
+  <button class="btn-export" onclick="exportMd()">Export Obsidian markdown</button>
+</div>
+
+<div class="output-section" id="output-section">
+  <div class="section-label">Markdown — copy this</div>
+  <div class="output-box" id="output"></div>
+  <button class="btn-secondary" onclick="copyMd()">Copy to clipboard</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let entries = [];
+  let selectedScope = '';
+
+  function selectScope(val) {
+    selectedScope = val;
+    document.getElementById('btn-local').className = 'scope-btn' + (val === 'local' ? ' active-local' : '');
+    document.getElementById('btn-global').className = 'scope-btn' + (val === 'global' ? ' active-global' : '');
+    const hint = document.getElementById('scope-hint');
+    if (val === 'local') {
+      hint.textContent = 'Local — specific to this type of situation';
+      hint.className = 'scope-hint local';
+    } else {
+      hint.textContent = 'Global — transfers across many situations';
+      hint.className = 'scope-hint global';
+    }
+  }
+
+  function addEntry() {
+    const trigger = document.getElementById('trigger').value.trim();
+    const response = document.getElementById('response').value.trim();
+    if (!trigger || !response) {
+      showToast('Fill in trigger and proximate response');
+      return;
+    }
+    entries.push({
+      scene: document.getElementById('scene').value.trim(),
+      character: document.getElementById('character').value.trim(),
+      trigger,
+      response,
+      avoided: document.getElementById('avoided').value.trim(),
+      rule: document.getElementById('rule').value.trim(),
+      loop: document.getElementById('loop').value.trim(),
+      scope: selectedScope
+    });
+    renderEntries();
+    clearForm();
+    showToast('Reflex added');
+  }
+
+  function clearForm() {
+    ['scene','character','trigger','response','avoided','rule','loop'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    selectedScope = '';
+    document.getElementById('btn-local').className = 'scope-btn';
+    document.getElementById('btn-global').className = 'scope-btn';
+    document.getElementById('scope-hint').textContent = 'specific situation \u00b7 class of situations';
+    document.getElementById('scope-hint').className = 'scope-hint';
+  }
+
+  function renderEntries() {
+    const section = document.getElementById('entries-section');
+    const list = document.getElementById('entries');
+    section.style.display = entries.length ? 'block' : 'none';
+    document.getElementById('count').textContent = entries.length + ' reflex' + (entries.length !== 1 ? 'es' : '') + ' captured';
+    list.innerHTML = entries.map((e, i) => `
+      <div class="entry-card">
+        <div class="entry-top">
+          ${e.scope === 'local' ? '<span class="badge badge-local">local</span>' : e.scope === 'global' ? '<span class="badge badge-global">global</span>' : ''}
+          <span class="entry-scene">${e.scene || '—'}${e.character ? ' · ' + e.character : ''}</span>
+        </div>
+        <div class="entry-body">
+          <strong>Trigger:</strong> ${e.trigger}<br>
+          <strong>Response:</strong> ${e.response}
+          ${e.rule ? `<div class="rule">${e.rule}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportMd() {
+    const movie = document.getElementById('movie').value.trim() || 'Movie';
+    const date = document.getElementById('date').value.trim() || new Date().toISOString().slice(0,10);
+    let md = `---\ntitle: Reflex captures — ${movie}\ndate: ${date}\ntags: [reflexes, proximate, problem-solving]\n---\n\n`;
+    md += `# Reflex captures — ${movie}\n\n`;
+
+    const globals = entries.filter(e => e.scope === 'global');
+    const locals = entries.filter(e => e.scope === 'local');
+    const rest = entries.filter(e => !e.scope);
+
+    if (globals.length) {
+      md += `## Global installs\n\n`;
+      globals.forEach((e, i) => { md += fmtEntry(e, i+1); });
+    }
+    if (locals.length) {
+      md += `## Local installs\n\n`;
+      locals.forEach((e, i) => { md += fmtEntry(e, i+1); });
+    }
+    if (rest.length) {
+      md += `## Uncategorised\n\n`;
+      rest.forEach((e, i) => { md += fmtEntry(e, i+1); });
+    }
+
+    const out = document.getElementById('output');
+    const sec = document.getElementById('output-section');
+    out.textContent = md;
+    sec.style.display = 'block';
+    sec.scrollIntoView({ behavior: 'smooth' });
+
+    navigator.clipboard.writeText(md).then(() => {
+      showToast('Copied to clipboard');
+    }).catch(() => {
+      showToast('Markdown ready — copy manually');
+    });
+  }
+
+  function copyMd() {
+    const text = document.getElementById('output').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Copied to clipboard');
+    });
+  }
+
+  function fmtEntry(e, i) {
+    let s = `### ${i}. ${e.scene || 'Scene'}${e.character ? ' · ' + e.character : ''}\n\n`;
+    s += `**Trigger:** ${e.trigger}\n\n`;
+    s += `**Proximate response:** ${e.response}\n\n`;
+    if (e.avoided) s += `**Distal avoided:** ${e.avoided}\n\n`;
+    if (e.rule) s += `**Abstracted rule:** ${e.rule}\n\n`;
+    if (e.loop) s += `**Continence loop:** ${e.loop}\n\n`;
+    s += `---\n\n`;
+    return s;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
